@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Olive Tree</title>
+    <style>
+        /* Estilos generales para todo el cuerpo */
+        
+        body {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+            text-align: center;
+        }
+        /* Título de la página */
+        
+        h1 {
+            color: #ffc107;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        /* Contenedor principal para formularios y selector */
+        
+        .container {
+            background-color: #2a2a2a;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+        }
+        /* Estilo de los botones principales y selector de días */
+        
+        .boton-amarillo {
+            background-color: #ffc107;
+            color: #1a1a1a;
+            padding: 15px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s, transform 0.2s;
+            white-space: nowrap;
+        }
+        
+        .boton-amarillo:hover {
+            background-color: #ffad33;
+            transform: translateY(-2px);
+        }
+        
+        .boton-amarillo.active {
+            background-color: #ffc107;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.5);
+        }
+        /* Estilo para los botones de acción (Entrar, Registrarse) */
+        
+        .boton-rojo {
+            background-color: #e63946;
+            color: #fff;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        .boton-rojo:hover {
+            background-color: #c92f39;
+        }
+        /* Estilo para el botón de "Volver" */
+        
+        .boton-volver {
+            background: none;
+            color: #ffc107;
+            border: none;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .boton-volver:hover {
+            text-decoration: underline;
+        }
+        /* Estilo de los formularios */
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+        
+        h2 {
+            color: #e0e0e0;
+            font-size: 1.5em;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: #fff;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        /* Mensajes de error y éxito */
+        
+        .mensaje {
+            margin-top: -10px;
+            font-size: 0.9em;
+            color: #ffc107;
+        }
+        
+        .error {
+            color: #f44336;
+        }
+        /* Ocultar elementos por defecto */
+        
+        .hidden {
+            display: none !important;
+        }
+        /* Estilos del fondo animado */
+        
+        .bg {
+            animation: slide 3s ease-in-out infinite alternate;
+            background-image: linear-gradient(-60deg, #1a1a1a 50%, #2a2a2a 50%);
+            bottom: 0;
+            left: -50%;
+            opacity: 0.5;
+            position: fixed;
+            right: -50%;
+            top: 0;
+            z-index: -1;
+        }
+        
+        .bg2 {
+            animation-direction: alternate-reverse;
+            animation-duration: 4s;
+        }
+        
+        .bg3 {
+            animation-duration: 5s;
+        }
+        
+        @keyframes slide {
+            0% {
+                transform: translateX(-25%);
+            }
+            100% {
+                transform: translateX(25%);
+            }
+        }
+        /* Contenedor de la vista de días */
+        
+        #dias-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            z-index: 10;
+        }
+        /* Contenedor de los botones de los días */
+        
+        .dias-header {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            justify-content: center;
+            width: fit-content;
+        }
+        /* Mensaje de selección y contenido del día */
+        
+        .contenido-central {
+            background-color: #2a2a2a;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            width: 500px;
+            max-width: 90%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .contenido-central h3 {
+            margin: 0;
+        }
+        /* Estilo para el mensaje de selección de día */
+        
+        .selecciona-dia-container h3 {
+            font-size: 1.5em;
+        }
+        /* Contenido del día seleccionado */
+        
+        .contenido-dia h3 {
+            color: #ffc107;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .contenido-dia p {
+            color: #e0e0e0;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+        
+        .print-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            /* Permite que los botones se ajusten en varias líneas */
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .print-button {
+            background-color: #444;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        .print-button:hover {
+            background-color: #555;
+            border-color: #666;
+        }
+        
+        .print-button::before {
+            content: '🖨️';
+            font-size: 1.2em;
+        }
+        /* Estilos para el contenido de impresión */
+        
+        @media print {
+            body>*:not(#print-area) {
+                display: none !important;
+            }
+            #print-area {
+                display: block;
+                padding: 20px;
+                /* Un poco de padding para el contenido impreso */
+                text-align: center;
+            }
+            #print-area h2 {
+                color: #000;
+                /* Asegúrate de que el título sea visible al imprimir */
+                margin-bottom: 20px;
+            }
+            #print-area img {
+                width: 100%;
+                max-width: 400px;
+                /* Ajusta el tamaño máximo de las imágenes al imprimir */
+                height: auto;
+                margin-bottom: 20px;
+                page-break-inside: avoid;
+                /* Evita que las imágenes se corten entre páginas */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="main-content">
+        <h1>Olive Tree</h1>
+
+        <div class="container" id="selector">
+            <button class="boton-amarillo" id="btn-login">Iniciar Sesión</button>
+            <button class="boton-amarillo" id="btn-register">Registrarse</button>
+        </div>
+
+        <div class="container hidden" id="forms">
+            <form id="login-form">
+                <h2>Iniciar Sesión</h2>
+                <input type="text" id="loginUsuario" placeholder="Usuario" required />
+                <input type="password" id="loginPassword" placeholder="Contraseña" required />
+                <button type="submit" class="boton-rojo" id="btn-entrar">Entrar</button>
+                <button type="button" class="boton-volver" id="back-login">Volver</button>
+                <p id="loginMensaje" class="mensaje"></p>
+            </form>
+
+            <form id="register-form">
+                <h2>Registrarse</h2>
+                <input type="text" id="registroNombre" placeholder="Nombre" required />
+                <input type="text" id="registroApellido" placeholder="Apellido" required />
+                <input type="email" id="registroCorreo" placeholder="Correo electrónico" required />
+                <input type="text" id="registroUsuario" placeholder="Usuario" required />
+                <input type="password" id="registroPassword" placeholder="Contraseña" required />
+                <button type="submit" class="boton-rojo" id="btn-registrar">Registrarse</button>
+                <button type="button" class="boton-volver" id="back-register">Volver</button>
+                <p id="registroMensaje" class="mensaje"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="dias-view" class="hidden">
+        <h1>Elige un Día</h1>
+        <div class="dias-header">
+            <button class="boton-amarillo" data-dia="Lunes">Lunes</button>
+            <button class="boton-amarillo" data-dia="Martes">Martes</button>
+            <button class="boton-amarillo" data-dia="Miércoles">Miércoles</button>
+            <button class="boton-amarillo" data-dia="Jueves">Jueves</button>
+            <button class="boton-amarillo" data-dia="Viernes">Viernes</button>
+        </div>
+
+        <div id="contenido-central-wrapper">
+            <div class="contenido-central" id="selecciona-dia-mensaje">
+                <h3>Seleccione el día de la semana correspondiente.</h3>
+            </div>
+
+            <div class="contenido-central hidden" id="contenido-dia-display">
+                <h3 id="dia-titulo"></h3>
+                <p id="dia-texto"></p>
+                <div class="print-buttons" id="print-buttons-container">
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="print-area" style="display: none;"></div>
+
+    <div class="bg"></div>
+    <div class="bg bg2"></div>
+    <div class="bg bg3"></div>
+
+    <script>
+        // Referencias a elementos
+        const mainContent = document.getElementById('main-content');
+        const diasView = document.getElementById('dias-view');
+        const selector = document.getElementById('selector');
+        const forms = document.getElementById('forms');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const printArea = document.getElementById('print-area');
+        const seleccionaDiaMensaje = document.getElementById('selecciona-dia-mensaje');
+        const contenidoDiaDisplay = document.getElementById('contenido-dia-display');
+        const contenidoCentralWrapper = document.getElementById('contenido-central-wrapper');
+        const printButtonsContainer = document.getElementById('print-buttons-container');
+
+        // Referencias a botones y campos
+        const btnLogin = document.getElementById('btn-login');
+        const btnRegister = document.getElementById('btn-register');
+        const backLogin = document.getElementById('back-login');
+        const backRegister = document.getElementById('back-register');
+        const diaButtons = document.querySelectorAll('.dias-header .boton-amarillo');
+
+        const loginUsuarioInput = document.getElementById('loginUsuario');
+        const loginPasswordInput = document.getElementById('loginPassword');
+        const loginMensaje = document.getElementById('loginMensaje');
+
+        const registroNombreInput = document.getElementById('registroNombre');
+        const registroApellidoInput = document.getElementById('registroApellido');
+        const registroCorreoInput = document.getElementById('registroCorreo');
+        const registroUsuarioInput = document.getElementById('registroUsuario');
+        const registroPasswordInput = document.getElementById('registroPassword');
+        const registroMensaje = document.getElementById('registroMensaje');
+
+        // Contenido dinámico para cada día
+        const contenidoPorDia = {
+            "Lunes": {
+                titulo: "Lunes",
+                texto: "Aquí va el contenido específico y las tareas para el día Lunes.",
+                imagenes: [
+                    'file:///C:/Users/durad/OneDrive/Desktop/Olivetree/impresiones/imagenes1/MATH%20A1%20(1).jpg',
+                    'https://images.unsplash.com/photo-1621255530740-0583b3e8c895?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1620606775791-fd62ed14d0a1?q=80&w=2000&auto=format&fit=crop'
+                ]
+            },
+            "Martes": {
+                titulo: "Martes",
+                texto: "Aquí va el contenido específico y las tareas para el día Martes.",
+                imagenes: [
+                    'https://images.unsplash.com/photo-1589947844002-3c7d6d3d40a2?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1594212953288-1c42f02b1f8c?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616782800473-b77873832c3f?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop'
+                ]
+            },
+            "Miércoles": {
+                titulo: "Miércoles",
+                texto: "Aquí va el contenido específico y las tareas para el día Miércoles.",
+                imagenes: [
+                    'https://images.unsplash.com/photo-1598380489973-10e9f1a23e59?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1589947844002-3c7d6d3d40a2?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1594212953288-1c42f02b1f8c?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616782800473-b77873832c3f?q=80&w=2000&auto=format&fit=crop'
+                ]
+            },
+            "Jueves": {
+                titulo: "Jueves",
+                texto: "Aquí va el contenido específico y las tareas para el día Jueves.",
+                imagenes: [
+                    'https://images.unsplash.com/photo-1517315003614-c244c3c3a9a1?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1621255530740-0583b3e8c895?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1620606775791-fd62ed14d0a1?q=80&w=2000&auto=format&fit=crop'
+                ]
+            },
+            "Viernes": {
+                titulo: "Viernes",
+                texto: "Aquí va el contenido específico y las tareas para el día Viernes.",
+                imagenes: [
+                    'https://images.unsplash.com/photo-1589947844002-3c7d6d3d40a2?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1594212953288-1c42f02b1f8c?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616782800473-b77873832c3f?q=80&w=2000&auto=format&fit=crop',
+                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop'
+                ]
+            }
+        };
+
+        // Elementos para mostrar el contenido del día
+        const diaTitulo = document.getElementById('dia-titulo');
+        const diaTexto = document.getElementById('dia-texto');
+
+        let currentDayImages = []; // Para almacenar las imágenes del día actual
+
+        // Lógica de navegación principal
+        btnLogin.addEventListener('click', () => {
+            selector.classList.add('hidden');
+            forms.classList.remove('hidden');
+            loginForm.style.display = 'flex';
+            registerForm.style.display = 'none';
+        });
+
+        btnRegister.addEventListener('click', () => {
+            selector.classList.add('hidden');
+            forms.classList.remove('hidden');
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'flex';
+        });
+
+        backLogin.addEventListener('click', () => {
+            forms.classList.add('hidden');
+            selector.classList.remove('hidden');
+            loginForm.reset();
+            loginMensaje.textContent = '';
+        });
+
+        backRegister.addEventListener('click', () => {
+            forms.classList.add('hidden');
+            selector.classList.remove('hidden');
+            registerForm.reset();
+            registroMensaje.textContent = '';
+        });
+
+        // Función para mostrar la vista de los días de la semana
+        function showDiasView() {
+            mainContent.classList.add('hidden');
+            diasView.classList.remove('hidden');
+            contenidoCentralWrapper.classList.remove('hidden');
+            seleccionaDiaMensaje.classList.remove('hidden');
+            contenidoDiaDisplay.classList.add('hidden');
+        }
+
+        // Validación de login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (loginUsuarioInput.value === '' || loginPasswordInput.value === '') {
+                loginMensaje.textContent = '❌ Por favor, llena todos los campos.';
+                loginMensaje.classList.add('error');
+            } else {
+                loginMensaje.textContent = '✅ Inicio de sesión exitoso.';
+                loginMensaje.classList.remove('error');
+                showDiasView();
+            }
+        });
+
+        // Validación de registro
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (registroNombreInput.value === '' || registroApellidoInput.value === '' || registroCorreoInput.value === '' || registroUsuarioInput.value === '' || registroPasswordInput.value === '') {
+                registroMensaje.textContent = '❌ Por favor, llena todos los campos.';
+                registroMensaje.classList.add('error');
+            } else {
+                registroMensaje.textContent = '✅ Registro exitoso.';
+                registroMensaje.classList.remove('error');
+                showDiasView();
+            }
+        });
+
+        // Lógica para mostrar el contenido de cada día
+        diaButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const diaSeleccionado = button.dataset.dia;
+                mostrarContenidoDia(diaSeleccionado);
+                diaButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+            });
+        });
+
+        function mostrarContenidoDia(dia) {
+            const data = contenidoPorDia[dia];
+            if (data) {
+                seleccionaDiaMensaje.classList.add('hidden');
+                contenidoDiaDisplay.classList.remove('hidden');
+
+                diaTitulo.textContent = data.titulo;
+                diaTexto.textContent = data.texto;
+                currentDayImages = data.imagenes;
+
+                printButtonsContainer.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const printButton = document.createElement('button');
+                    printButton.classList.add('print-button');
+                    printButton.id = `imprimir-parte-${i}`;
+                    printButton.textContent = `Imprimir Parte ${i}`;
+                    printButton.addEventListener('click', () => imprimirImagenes(data.titulo));
+                    printButtonsContainer.appendChild(printButton);
+                }
+            }
+        }
+
+        // LÓGICA DE IMPRESIÓN
+        function imprimirImagenes(diaNombre) {
+            printArea.innerHTML = '';
+
+            const printTitle = document.createElement('h2');
+            printTitle.textContent = `Imágenes para ${diaNombre}`;
+            printArea.appendChild(printTitle);
+
+            currentDayImages.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                printArea.appendChild(img);
+            });
+
+            window.print();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (diasView.classList.contains('hidden')) {
+                contenidoCentralWrapper.classList.add('hidden');
+            } else {
+                contenidoCentralWrapper.classList.remove('hidden');
+                seleccionaDiaMensaje.classList.remove('hidden');
+                contenidoDiaDisplay.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>
