@@ -266,31 +266,96 @@
             content: '🖨️';
             font-size: 1.2em;
         }
+        /* ESTILOS DE LA VENTANA EMERGENTE (MODAL) */
+        
+        #image-modal {
+            display: none;
+            /* Oculto por defecto */
+            position: fixed;
+            z-index: 100;
+            /* Asegura que esté sobre todo lo demás */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            text-align: center;
+        }
+        
+        .modal-content img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+            border: 1px solid #444;
+            border-radius: 5px;
+        }
+        
+        .modal-content button {
+            margin-top: 10px;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            color: #ffc107;
+            font-size: 3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-button:hover,
+        .close-button:focus {
+            color: #ffad33;
+            text-decoration: none;
+        }
         /* Estilos para el contenido de impresión */
         
         @media print {
-            body>*:not(#print-area) {
+            body>*:not(#image-modal) {
                 display: none !important;
             }
-            #print-area {
+            #image-modal {
                 display: block;
-                padding: 20px;
-                /* Un poco de padding para el contenido impreso */
+                position: static;
+                width: auto;
+                height: auto;
+                background: none;
+            }
+            .modal-content {
+                box-shadow: none;
+                max-width: 100%;
+                max-height: none;
+                padding: 0;
+            }
+            .modal-content h3 {
+                color: #000 !important;
                 text-align: center;
             }
-            #print-area h2 {
-                color: #000;
-                /* Asegúrate de que el título sea visible al imprimir */
-                margin-bottom: 20px;
+            .modal-content button,
+            .close-button {
+                display: none !important;
             }
-            #print-area img {
+            .modal-images-container img {
                 width: 100%;
-                max-width: 400px;
-                /* Ajusta el tamaño máximo de las imágenes al imprimir */
                 height: auto;
-                margin-bottom: 20px;
                 page-break-inside: avoid;
-                /* Evita que las imágenes se corten entre páginas */
+                margin-bottom: 20px;
             }
         }
     </style>
@@ -349,13 +414,19 @@
                 <h3 id="dia-titulo"></h3>
                 <p id="dia-texto"></p>
                 <div class="print-buttons" id="print-buttons-container">
-
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="print-area" style="display: none;"></div>
+    <div id="image-modal">
+        <span class="close-button">&times;</span>
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div class="modal-images-container"></div>
+            <button class="boton-amarillo" id="print-modal-button">🖨️ Imprimir</button>
+        </div>
+    </div>
 
     <div class="bg"></div>
     <div class="bg bg2"></div>
@@ -369,11 +440,17 @@
         const forms = document.getElementById('forms');
         const loginForm = document.getElementById('login-form');
         const registerForm = document.getElementById('register-form');
-        const printArea = document.getElementById('print-area');
         const seleccionaDiaMensaje = document.getElementById('selecciona-dia-mensaje');
         const contenidoDiaDisplay = document.getElementById('contenido-dia-display');
         const contenidoCentralWrapper = document.getElementById('contenido-central-wrapper');
         const printButtonsContainer = document.getElementById('print-buttons-container');
+
+        // Referencias a la ventana emergente
+        const imageModal = document.getElementById('image-modal');
+        const closeModalButton = document.querySelector('.close-button');
+        const printModalButton = document.getElementById('print-modal-button');
+        const modalTitle = document.getElementById('modal-title');
+        const modalImagesContainer = document.querySelector('.modal-images-container');
 
         // Referencias a botones y campos
         const btnLogin = document.getElementById('btn-login');
@@ -397,52 +474,183 @@
         const contenidoPorDia = {
             "Lunes": {
                 titulo: "Lunes",
-                texto: "Aquí va el contenido específico y las tareas para el día Lunes.",
-                imagenes: [
-                    'file:///C:/Users/durad/OneDrive/Desktop/Olivetree/impresiones/imagenes1/MATH%20A1%20(1).jpg',
-                    'https://images.unsplash.com/photo-1621255530740-0583b3e8c895?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1620606775791-fd62ed14d0a1?q=80&w=2000&auto=format&fit=crop'
+                texto: "TAREAS DEL DIA LUNES.",
+                // Cada elemento en este array es un grupo de 4 imágenes
+                gruposDeImagenes: [
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(1).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(2).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(3).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(4).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(14).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(15).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(16).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(17).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(18).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(19).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(27).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(28).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(29).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(30).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(31).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(32).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(33).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(34).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(35).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(36).jpg'
+                    ]
                 ]
             },
             "Martes": {
                 titulo: "Martes",
-                texto: "Aquí va el contenido específico y las tareas para el día Martes.",
-                imagenes: [
-                    'https://images.unsplash.com/photo-1589947844002-3c7d6d3d40a2?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1594212953288-1c42f02b1f8c?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616782800473-b77873832c3f?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop'
+                texto: "TAREAS DEL DIA MARTES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+4'
+                    ]
                 ]
             },
             "Miércoles": {
                 titulo: "Miércoles",
-                texto: "Aquí va el contenido específico y las tareas para el día Miércoles.",
-                imagenes: [
-                    'https://images.unsplash.com/photo-1598380489973-10e9f1a23e59?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1589947844002-3c7d6d3d40a2?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1594212953288-1c42f02b1f8c?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616782800473-b77873832c3f?q=80&w=2000&auto=format&fit=crop'
+                texto: "TAREAS DEL DIA MIERCOLES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+4'
+                    ]
                 ]
             },
             "Jueves": {
                 titulo: "Jueves",
-                texto: "Aquí va el contenido específico y las tareas para el día Jueves.",
-                imagenes: [
-                    'https://images.unsplash.com/photo-1517315003614-c244c3c3a9a1?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1621255530740-0583b3e8c895?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1620606775791-fd62ed14d0a1?q=80&w=2000&auto=format&fit=crop'
+                texto: "TAREAS DEL DIA JUEVES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+4'
+                    ]
                 ]
             },
             "Viernes": {
                 titulo: "Viernes",
-                texto: "Aquí va el contenido específico y las tareas para el día Viernes.",
-                imagenes: [
-                    'https://images.unsplash.com/photo-1589947844002-3c7d6d3d40a2?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1594212953288-1c42f02b1f8c?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616782800473-b77873832c3f?q=80&w=2000&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1616421915609-8472851d7c3d?q=80&w=2000&auto=format&fit=crop'
+                texto: "TAREAS DEL DIA VIERNES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+4'
+                    ]
                 ]
             }
         };
@@ -450,8 +658,6 @@
         // Elementos para mostrar el contenido del día
         const diaTitulo = document.getElementById('dia-titulo');
         const diaTexto = document.getElementById('dia-texto');
-
-        let currentDayImages = []; // Para almacenar las imágenes del día actual
 
         // Lógica de navegación principal
         btnLogin.addEventListener('click', () => {
@@ -529,6 +735,7 @@
             });
         });
 
+        // --- CAMBIO AQUÍ: Ahora generamos 5 botones por grupo de imágenes ---
         function mostrarContenidoDia(dia) {
             const data = contenidoPorDia[dia];
             if (data) {
@@ -537,37 +744,56 @@
 
                 diaTitulo.textContent = data.titulo;
                 diaTexto.textContent = data.texto;
-                currentDayImages = data.imagenes;
 
-                printButtonsContainer.innerHTML = '';
-                for (let i = 1; i <= 5; i++) {
+                printButtonsContainer.innerHTML = ''; // Limpiar botones anteriores
+
+                // Creamos un solo botón que imprimirá las 4 imágenes del día
+                for (let i = 0; i < data.gruposDeImagenes.length; i++) {
                     const printButton = document.createElement('button');
                     printButton.classList.add('print-button');
-                    printButton.id = `imprimir-parte-${i}`;
-                    printButton.textContent = `Imprimir Parte ${i}`;
-                    printButton.addEventListener('click', () => imprimirImagenes(data.titulo));
+                    printButton.textContent = `Imprimir Grupo ${i + 1}`;
+
+                    // --- CAMBIO AQUÍ: Pasamos el grupo de imágenes correspondiente ---
+                    printButton.addEventListener('click', () => abrirModal(data.gruposDeImagenes[i], `${data.titulo} - Grupo ${i + 1}`));
                     printButtonsContainer.appendChild(printButton);
                 }
             }
         }
 
-        // LÓGICA DE IMPRESIÓN
-        function imprimirImagenes(diaNombre) {
-            printArea.innerHTML = '';
-
-            const printTitle = document.createElement('h2');
-            printTitle.textContent = `Imágenes para ${diaNombre}`;
-            printArea.appendChild(printTitle);
-
-            currentDayImages.forEach(src => {
+        // NUEVA LÓGICA DE VENTANA EMERGENTE
+        function abrirModal(imagenes, titulo) {
+            modalTitle.textContent = titulo;
+            modalImagesContainer.innerHTML = ''; // Limpiar imágenes anteriores
+            // --- CAMBIO AQUÍ: Recorremos el array de imágenes para crearlas en el modal ---
+            imagenes.forEach(src => {
                 const img = document.createElement('img');
                 img.src = src;
-                printArea.appendChild(img);
+                modalImagesContainer.appendChild(img);
             });
-
-            window.print();
+            imageModal.style.display = 'flex'; // Mostrar el modal
         }
 
+        function cerrarModal() {
+            imageModal.style.display = 'none'; // Ocultar el modal
+        }
+
+        // Lógica para el botón de imprimir dentro del modal
+        printModalButton.addEventListener('click', () => {
+            window.print();
+        });
+
+        // Lógica para cerrar el modal al hacer clic en la X
+        closeModalButton.addEventListener('click', cerrarModal);
+
+        // Opcional: Cerrar el modal si el usuario hace clic fuera de él
+        window.addEventListener('click', (event) => {
+            if (event.target === imageModal) {
+                cerrarModal();
+            }
+        });
+
+
+        // Inicializar la vista central para que muestre el mensaje de selección
         document.addEventListener('DOMContentLoaded', () => {
             if (diasView.classList.contains('hidden')) {
                 contenidoCentralWrapper.classList.add('hidden');
